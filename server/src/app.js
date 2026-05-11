@@ -5,7 +5,8 @@ import authRoutes from './routes/authRoutes.js';
 import transactionRoutes from './routes/transactionRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
-import statsRoutes from './routes/statsRoutes.js'
+import statsRoutes from './routes/statsRoutes.js';
+import prisma from './config/db.js';
 
 dotenv.config();
 

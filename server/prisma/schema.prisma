@@ -13,6 +13,8 @@ model User {
   name      String   @unique
   createdAt DateTime @default(now())
   admin     Boolean  @default(false)
+  householdId   Int?
+  household     Household?   @relation(fields: [householdId], references: [id])
   transactions Transaction[]
   groups       Group[]
   categories   Category[]
@@ -62,4 +64,61 @@ model Group {
   userId       Int
   user         User          @relation(fields: [userId], references: [id])
   transactions Transaction[]
+}
+
+model AnnualBudget {
+  id          Int             @id @default(autoincrement())
+  year        Int
+  householdId Int
+  household   Household       @relation(fields: [householdId], references: [id])
+  sections    BudgetSection[]
+  createdAt   DateTime        @default(now())
+
+  @@unique([householdId, year])
+}
+
+model BudgetSection {
+  id       Int          @id @default(autoincrement())
+  budgetId Int
+  budget   AnnualBudget @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  name     String       // "REVENUS", "FIXES", "VARIABLES", "PONCTUELLES"
+  type     SectionType
+  order    Int
+  lines    BudgetLine[]
+}
+
+enum SectionType {
+  INCOME
+  FIXED
+  VARIABLE
+  OCCASIONAL
+}
+
+model BudgetLine {
+  id        Int           @id @default(autoincrement())
+  sectionId Int
+  section   BudgetSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  label     String       
+  category  String?     
+  order     Int
+  jan       Float         @default(0)
+  feb       Float         @default(0)
+  mar       Float         @default(0)
+  apr       Float         @default(0)
+  may       Float         @default(0)
+  jun       Float         @default(0)
+  jul       Float         @default(0)
+  aug       Float         @default(0)
+  sep       Float         @default(0)
+  oct       Float         @default(0)
+  nov       Float         @default(0)
+  dec       Float         @default(0)
+}
+
+model Household {
+  id        Int            @id @default(autoincrement())
+  name      String
+  createdAt DateTime       @default(now())
+  members   User[]
+  budgets   AnnualBudget[]
 }
