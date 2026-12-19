@@ -23,10 +23,11 @@ router.get('/search/:search', search);
 router.get('/', getTransactions);
 router.post('/', createTransaction);
 
+router.get('/types', getTransactionTypes);
+
 router.get('/:id', getTransactionById);
 router.put('/:id', updateTransaction);
 router.delete('/:id', deleteTransaction);
-router.get('/types', getTransactionTypes);
 
 router.get("/savings/month", getMonthSavings);
 router.get("/savings/year", getYearSavings);
