@@ -1,5 +1,6 @@
 import { parse } from "csv-parse/sync";
 import prisma from "../config/db.js";
+import { normalizeIban } from "../utils/iban.js";
 
 const parseDate = (str) => {
   const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/.exec(str?.trim() ?? "");
@@ -65,6 +66,12 @@ export const uploadCsv = async (req, res) => {
     const errors = [];
     let skipped = 0;
 
+    const savings = await prisma.savingsAccount.findMany({
+      where: { userId },
+      select: { iban: true },
+    });
+    const savingsIbans = new Set(savings.map((s) => s.iban));
+
     records.forEach((row, i) => {
       const line = i + 2;
 
@@ -86,14 +93,26 @@ export const uploadCsv = async (req, res) => {
           .filter(Boolean)
           .join(" - ") || "Sans description";
 
+      const counterpartyAccount = normalizeIban(row["Contrepartie"]) || null;
+
+      const isSavings = counterpartyAccount !== null && savingsIbans.has(counterpartyAccount);
+
+      let type;
+      if (isSavings) {
+        type = amount < 0 ? "EPARGNE" : "DESEPARGNE";
+      } else {
+        type = amount < 0 ? "DEPENSE" : "GAIN";
+      }
+
       transactions.push({
         userId,
         externalId,
         date,
         amount: Math.abs(amount),
-        type: amount < 0 ? "DEPENSE" : "GAIN",
+        type,
         description,
         categoryId,
+        counterpartyAccount,
         groupId: null,
       });
     });

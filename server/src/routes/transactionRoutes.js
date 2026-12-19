@@ -3,9 +3,13 @@ import {
     getAllTransactions, 
     getTransactions,
     getTransactionById,
+    getTransactionTypes,
     createTransaction,
     updateTransaction,
-    search
+    deleteTransaction,
+    search,
+    getMonthSavings,
+    getYearSavings
 } from '../controllers/transactionController.js';
 import { authenticateToken } from '../middleware/authMiddleware.js';
 
@@ -21,6 +25,11 @@ router.post('/', createTransaction);
 
 router.get('/:id', getTransactionById);
 router.put('/:id', updateTransaction);
+router.delete('/:id', deleteTransaction);
+router.get('/types', getTransactionTypes);
+
+router.get("/savings/month", getMonthSavings);
+router.get("/savings/year", getYearSavings);
 
 
 export default router;

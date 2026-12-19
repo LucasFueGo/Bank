@@ -16,21 +16,23 @@ model User {
   transactions Transaction[]
   groups       Group[]
   categories   Category[]
+  savingsAccounts SavingsAccount[]
 }
 
 model Transaction {
-  id          Int             @id @default(autoincrement())
-  amount      Float
-  type        TransactionType
-  description String
-  date        DateTime        @default(now())
-  externalId  String?
-  userId      Int
-  user        User            @relation(fields: [userId], references: [id])
-  groupId     Int?
-  group       Group?          @relation(fields: [groupId], references: [id], onDelete: SetNull)
-  categoryId  Int
-  category  Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  id                      Int             @id @default(autoincrement())
+  amount                  Float
+  type                    TransactionType
+  description             String
+  date                    DateTime        @default(now())
+  externalId              String?
+  userId                  Int
+  user                    User            @relation(fields: [userId], references: [id])
+  groupId                 Int?
+  group                   Group?          @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  categoryId              Int
+  category                Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  counterpartyAccount     String?
 
   @@unique([userId, externalId])
 }
@@ -38,6 +40,18 @@ model Transaction {
 enum TransactionType {
   GAIN
   DEPENSE
+  EPARGNE      // argent versé vers un compte épargne
+  DESEPARGNE   // argent reçu depuis un compte épargne
+}
+
+model SavingsAccount {
+  id     Int     @id @default(autoincrement())
+  iban   String
+  label  String?
+  userId Int
+  user   User    @relation(fields: [userId], references: [id])
+
+  @@unique([userId, iban])
 }
 
 model Category {
