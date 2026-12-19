@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Menu, X, LogOut, PieChart, Users, Folder, Search as SearchIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Settings } from '@/components/Settings/Settings';
+import SettingsMenu from '@/components/Settings/SettingsMenu';
 
 function Header() {
     const { logout } = useContext(Context);
@@ -69,7 +69,7 @@ function Header() {
 
                         <div className="flex items-center gap-2">
                             <div className="hidden md:block">
-                                <Settings variant="icon" />
+                                <SettingsMenu variant="icon" />
                             </div>
 
                             <div className="md:hidden">
@@ -137,7 +137,7 @@ function Header() {
                             </div> */}
                             <div className="flex items-center gap-2">
                                 <div className="hidden md:block">
-                                    <Settings variant="icon" />
+                                    <SettingsMenu variant="icon" />
                                 </div>
 
                                 <div className="md:hidden">

@@ -8,7 +8,7 @@ import SavingsAccountsSettings from './SavingsAccountsSettings';
 
 // variant "icon"  : simple roue crantée (header desktop)
 // variant "menu"  : ligne "Paramètres" (menu mobile)
-const Settings = ({ variant = 'icon', onOpen }) => {
+const SettingsMenu = ({ variant = 'icon', onOpen }) => {
     const { logout } = useContext(Context);
     const [isOpen, setIsOpen] = useState(false);
 
@@ -103,4 +103,4 @@ const Settings = ({ variant = 'icon', onOpen }) => {
     );
 };
 
-export default Settings;
+export default SettingsMenu;
