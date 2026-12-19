@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { transactionService } from '@/controller/transactionService';
 import { groupService } from '@/controller/groupService';
-import { categoryService } from '@/controller/categoryService';
+import {    categoryService } from '@/controller/categoryService';
 
 const TransactionForm = ({ onSuccess, initialData = null }) => {
     const [amount, setAmount] = useState('');

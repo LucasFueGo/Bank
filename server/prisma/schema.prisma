@@ -24,12 +24,15 @@ model Transaction {
   type        TransactionType
   description String
   date        DateTime        @default(now())
+  externalId  String?
   userId      Int
   user        User            @relation(fields: [userId], references: [id])
   groupId     Int?
   group       Group?          @relation(fields: [groupId], references: [id], onDelete: SetNull)
   categoryId  Int
   category  Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, externalId])
 }
 
 enum TransactionType {
@@ -43,6 +46,8 @@ model Category {
   userId       Int
   user         User          @relation(fields: [userId], references: [id])
   transactions Transaction[]
+
+  @@unique([userId, name])
 }
 
 enum TransactionCategory {
