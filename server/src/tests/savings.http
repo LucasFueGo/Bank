@@ -1,0 +1,34 @@
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+    "name": "Test",
+    "password": "MonMotDePasseSecret123!"
+}
+
+### 
+@authToken = {{login.response.body.token}}
+
+
+### get le comtpe epargne
+GET http://localhost:3000/api/savings
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+
+### add saving account
+POST http://localhost:3000/api/savings
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "iban":"BE14035893694914"
+}
+
+
+### delete saving account
+DELETE http://localhost:3000/api/savings/2
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+

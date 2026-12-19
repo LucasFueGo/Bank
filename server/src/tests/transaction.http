@@ -40,6 +40,10 @@ Authorization: Bearer {{authToken}}
 GET http://localhost:3000/api/transactions
 Authorization: Bearer {{authToken}}
 
+### delete transaction 
+DELETE http://localhost:3000/api/transactions/170
+Authorization: Bearer {{authToken}}
+
 ### Récupérer les transactions de Février 2026
 GET http://localhost:3000/api/transactions?month=1&year=2026
 Authorization: Bearer {{authToken}}
@@ -47,4 +51,23 @@ Authorization: Bearer {{authToken}}
 
 ### Récupérer les STATISTIQUES de Février 2026
 GET http://localhost:3000/api/transactions/stats?month=2&year=2026
+Authorization: Bearer {{authToken}}
+
+### get transaction by id : 148
+GET http://localhost:3000/api/transactions/148
+Authorization: Bearer {{authToken}}
+
+
+### get month savings
+GET http://localhost:3000/api/transactions/savings/month?month=11&year=2026
+Authorization: Bearer {{authToken}}
+
+
+### get years savings
+GET http://localhost:3000/api/transactions/savings/year?year=2026
+Authorization: Bearer {{authToken}}
+
+
+### get transactions types
+GET http://localhost:3000/api/transactions/types
 Authorization: Bearer {{authToken}}
