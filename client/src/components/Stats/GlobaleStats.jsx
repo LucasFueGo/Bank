@@ -5,7 +5,7 @@ import { VIEW_MODES } from '@/context/DatesModes'
 
 const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch = true }) => {
     const { month, setMonth, year, setYear, months, years, viewMode, setViewMode } = useContext(DateContext);
-    const [globalStats, setglobalStats] = useState({ income: 0, expense: 0, balance: 0 });
+    const [globalStats, setglobalStats] = useState({ income: 0, expense: 0, saving:0, balance: 0, balanceSave:0 });
     const isMonthly = !showSwitch || viewMode === VIEW_MODES.MONTH;
 
     useEffect(() => {
@@ -17,6 +17,7 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
                 } else {
                     stats = await statsService.getYearStats(year);
                 }
+                console.log(stats);
                 setglobalStats(stats);
                 
             } catch (error) {
@@ -88,7 +89,7 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
             </div>
 
             {/* Statistiques */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-8 pt-2">
+            <div className="grid grid-cols-4 gap-2 sm:gap-8 pt-2">
                 <div className="flex flex-col">
                     <span className="text-xs text-gray-500 uppercase font-medium">Revenus</span>
                     <span className="text-emerald-600 font-bold text-lg">+{globalStats.income.toFixed(2)} €</span>
@@ -98,9 +99,13 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
                     <span className="text-red-500 font-bold text-lg">-{globalStats.expense.toFixed(2)} €</span>
                 </div>
                 <div className="flex flex-col">
+                    <span className="text-xs text-gray-500 uppercase font-medium">Épargne</span>
+                    <span className="text-orange-500 font-bold text-lg">+{globalStats.saving.toFixed(2)} €</span>
+                </div>
+                <div className="flex flex-col">
                     <span className="text-xs text-gray-500 uppercase font-medium">Solde</span>
                     <span className={`font-bold text-lg ${globalStats.balance >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
-                        {globalStats.balance >= 0 ? '+' : ''}{globalStats.balance.toFixed(2)} €
+                        {globalStats.balance >= 0 ? '+' : ''}{globalStats.balance.toFixed(2)} € ({globalStats.balanceSave.toFixed(2)})
                     </span>
                 </div>
             </div>  
