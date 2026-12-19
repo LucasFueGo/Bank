@@ -4,6 +4,16 @@ import { transactionService } from '@/controller/transactionService';
 import { Button } from '@/components/ui/Button';
 import { Pencil } from 'lucide-react';
 
+
+const TYPE_STYLES = {
+        GAIN:       { color: 'text-emerald-600', sign: '+' },
+        DEPENSE:    { color: 'text-red-500',     sign: '-' },
+        EPARGNE:    { color: 'text-orange-500',  sign: ''  },
+        DESEPARGNE: { color: 'text-orange-500',  sign: ''  },
+};
+
+const DEFAULT_STYLE = { color: 'text-gray-500', sign: '' };
+
 const TransactionsList = ({ refreshTrigger, month, year, onEdit, data=false }) => {
     const navigate = useNavigate();
     const [transactions, setTransactions] = useState([]);
@@ -56,41 +66,43 @@ const TransactionsList = ({ refreshTrigger, month, year, onEdit, data=false }) =
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                    {transactions.map((t) => (
-                        <tr key={t.id} className="hover:bg-gray-50 transition cursor-pointer" onClick={() => navigate(`/transaction/${t.id}`)}>
-                            <td className="py-3 px-4 font-medium text-gray-800">
-                                {t.description}
-                                <span className="block text-xs text-gray-400 font-normal sm:hidden">
-                                    {formatDate(t.date)}
-                                </span>
-                            </td>
-                            
-                            <td className="py-3 px-4 text-gray-500 hidden sm:table-cell">
-                                {formatDate(t.date)}
-                            </td>
-                            
-                            <td className={`py-3 px-4 text-right font-bold whitespace-nowrap ${
-                                t.type === 'GAIN' ? 'text-emerald-600' : 'text-red-500'
-                            }`}>
-                                {t.type === 'GAIN' ? '+' : '-'} {t.amount.toFixed(2)} €
-                            </td>
+                    {transactions.map((t) => {
+                        const style = TYPE_STYLES[t.type] ?? DEFAULT_STYLE;
 
-                            {/* BOUTON MODIFIER */}
-                            <td className="py-3 px-4 text-right">
-                                <Button 
-                                    variant="ghost" 
-                                    size="icon"
-                                    className="h-8 w-8 text-gray-400 hover:text-blue-600"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onEdit(t);
-                                    }}
-                                >
-                                    <Pencil className="h-4 w-4" />
-                                </Button>
-                            </td>
-                        </tr>
-                    ))}
+                        return (
+                            <tr key={t.id} className="hover:bg-gray-50 transition cursor-pointer" onClick={() => navigate(`/transaction/${t.id}`)}>
+                                <td className="py-3 px-4 font-medium text-gray-800">
+                                    {t.description}
+                                    <span className="block text-xs text-gray-400 font-normal sm:hidden">
+                                        {formatDate(t.date)}
+                                    </span>
+                                </td>
+
+                                <td className="py-3 px-4 text-gray-500 hidden sm:table-cell">
+                                    {formatDate(t.date)}
+                                </td>
+
+                                <td className={`py-3 px-4 text-right font-bold whitespace-nowrap ${style.color}`}>
+                                    {style.sign} {t.amount.toFixed(2)} €
+                                </td>
+
+                                {/* BOUTON MODIFIER */}
+                                <td className="py-3 px-4 text-right">
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 text-gray-400 hover:text-blue-600"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onEdit(t);
+                                        }}
+                                    >
+                                        <Pencil className="h-4 w-4" />
+                                    </Button>
+                                </td>
+                            </tr>
+                        );
+                    })}
                 </tbody>
             </table>
         </div>
