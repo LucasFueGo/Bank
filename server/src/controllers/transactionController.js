@@ -1,4 +1,5 @@
 import prisma from '../config/db.js';
+import { TransactionType } from "@prisma/client";
 
 export const getAllTransactions = async (req, res) => {
     try {
@@ -97,6 +98,21 @@ export const getTransactionById = async (req, res) => {
         console.error(error);
         res.status(500).json({ error: "Erreur lors de la récupération de la transaction" });
     }
+}; 
+
+const TYPE_LABELS = {
+    GAIN: "Revenu",
+    DEPENSE: "Dépense",
+    EPARGNE: "Épargne",
+    DESEPARGNE: "Retrait d'épargne",
+};
+
+export const getTransactionTypes = (req, res) => {
+    const types = Object.values(TransactionType).map((value) => ({
+        value,
+        label: TYPE_LABELS[value] ?? value,
+    }));
+    res.status(200).json(types);
 };
 
 export const updateTransaction = async (req, res) => {
@@ -106,19 +122,13 @@ export const updateTransaction = async (req, res) => {
     const { amount, type, description, categoryId, date, groupId } = req.body;
 
     try {
-        const existingTransaction = await prisma.transaction.findFirst({
-            where: {
-                id: parseInt(id),
-                userId: userId
-            }
-        });
-
         if (!existingTransaction) {
             return res.status(404).json({ error: "Transaction introuvable ou non autorisée" });
         }
 
         const updatedTransaction = await prisma.transaction.update({
             where: {
+                userId,
                 id: parseInt(id)
             },
             data: {
@@ -138,6 +148,28 @@ export const updateTransaction = async (req, res) => {
     }
 };
 
+export const deleteTransaction = async(req,res) =>{
+    const userId = req.user.userId;
+    const { id } = req.params;
+
+    try{
+        if (!existingTransaction) {
+            return res.status(404).json({ error: "Transaction introuvable ou non autorisée" });
+        }
+
+        const deletedTransaction = await prisma.transaction.delete({
+            where:{
+                userId,
+                id: parseInt(id)
+            }
+        });
+
+        res.status(200).json(deletedTransaction);
+    }catch(e){
+        res.status(500).json({ error: "Erreur lors de la modification" });
+
+    }
+}
 
 export const search = async(req, res) => {
     const userId = req.user.userId;
@@ -176,3 +208,90 @@ export const search = async(req, res) => {
         res.status(500).json({ error: "Erreur lors de la recherche des transactions" });
     }
 }
+
+export const getMonthSavings = async (req, res) => {
+    const userId = req.user.userId;
+    const month = parseInt(req.query.month);
+    const year = parseInt(req.query.year);
+
+    if (!month || month < 1 || month > 12 || !year) {
+        return res.status(400).json({ error: "Mois (1-12) et année requis" });
+    }
+
+    const start = new Date(Date.UTC(year, month - 1, 1));
+    const end = new Date(Date.UTC(year, month, 1));
+
+    try {
+        const transactions = await fetchSavingsTransactions(userId, start, end);
+        res.status(200).json({ year, month, ...summarizeSavings(transactions) });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors du calcul de l'épargne du mois" });
+    }
+};
+
+export const getYearSavings = async (req, res) => {
+    const userId = req.user.userId;
+    const year = parseInt(req.query.year) || new Date().getUTCFullYear();
+
+    const start = new Date(Date.UTC(year, 0, 1));
+    const end = new Date(Date.UTC(year + 1, 0, 1));
+
+    try {
+        const transactions = await fetchSavingsTransactions(userId, start, end);
+
+        // Regroupement par mois (0 à 11)
+        const byMonth = Array.from({ length: 12 }, () => []);
+        for (const t of transactions) {
+            byMonth[t.date.getUTCMonth()].push(t);
+        }
+
+        const months = byMonth.map((list, i) => ({
+            month: i + 1,
+            ...summarizeSavings(list),
+        }));
+
+        const total = round2(months.reduce((sum, m) => sum + m.net, 0));
+
+        res.status(200).json({ year, months, total });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors du calcul de l'épargne de l'année" });
+    }
+};
+
+const existingTransaction = (userId, id) => 
+    prisma.transaction.findFirst({
+            where: {
+                id: parseInt(id),
+                userId
+            }
+        });
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+const fetchSavingsTransactions = (userId, start, end) =>
+    prisma.transaction.findMany({
+        where: {
+            userId,
+            type: { in: ["EPARGNE", "DESEPARGNE"] },
+            date: { gte: start, lt: end },
+        },
+        select: { amount: true, type: true, date: true },
+    });
+
+const summarizeSavings = (transactions) => {
+    let saved = 0;
+    let withdrawn = 0;
+
+    for (const t of transactions) {
+        if (t.type === "EPARGNE") saved += t.amount;
+        else withdrawn += t.amount;
+    }
+
+    return {
+        saved: round2(saved),
+        withdrawn: round2(withdrawn),
+        net: round2(saved - withdrawn),
+    };
+};

@@ -41,6 +41,15 @@ export const transactionService = {
         }
     },
 
+    getTypes: async () => {
+        try{
+            const res = await apiClient.get('/transactions/types');
+            return res.data;
+        }catch (error) {
+            throw error.response?.data || { error: "Impossible de charger les types de transaction" };
+        }
+    },
+
     create: async (transactionData) => {
         try {
             const response = await apiClient.post('/transactions', transactionData);

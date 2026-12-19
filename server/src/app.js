@@ -5,7 +5,9 @@ import authRoutes from './routes/authRoutes.js';
 import transactionRoutes from './routes/transactionRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
-import statsRoutes from './routes/statsRoutes.js'
+import statsRoutes from './routes/statsRoutes.js';
+import csvRoutes from './routes/csvRoutes.js';
+import savingRoutes from './routes/savingRoutes.js'
 
 dotenv.config();
 
@@ -52,5 +54,7 @@ app.use('/api/transactions', transactionRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/stats', statsRoutes);
+app.use('/api/csv', csvRoutes);
+app.use('/api/savings', savingRoutes)
 
 export default app;

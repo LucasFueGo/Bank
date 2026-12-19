@@ -28,16 +28,24 @@ export const getMonthlyStats = async (req, res) => {
 
         let income = 0;
         let expense = 0;
+        let saving = 0;
+        let unsaving = 0;
 
         stats.forEach(stat => {
             if (stat.type === 'GAIN') income = stat._sum.amount || 0;
             if (stat.type === 'DEPENSE') expense = stat._sum.amount || 0;
+            if (stat.type === 'EPARGNE') saving = stat._sum.amount || 0;
+            if (stat.type === 'DESEPARGNE' ) unsaving = stat._sum.amount || 0;
         });
+
+        saving -= unsaving;
 
         res.status(200).json({
             income,
             expense,
-            balance: income - expense
+            saving,
+            balance: income - expense,
+            balanceSave: (income - expense) - saving
         });
 
     } catch (error) {
@@ -74,16 +82,24 @@ export const getYearStats = async (req, res) => {
 
         let income = 0;
         let expense = 0;
+        let saving = 0;
+        let unsaving = 0;
 
         stats.forEach(stat => {
             if (stat.type === 'GAIN') income = stat._sum.amount || 0;
             if (stat.type === 'DEPENSE') expense = stat._sum.amount || 0;
+            if (stat.type === 'EPARGNE') saving = stat._sum.amount || 0;
+            if (stat.type === 'DESEPARGNE' ) unsaving = stat._sum.amount || 0;
         });
+
+        saving -= unsaving;
 
         res.status(200).json({
             income,
             expense,
-            balance: income - expense
+            saving,
+            balance: income - expense,
+            balanceSave: (income - expense) - saving
         });
 
     } catch (error) {

@@ -3,11 +3,12 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { transactionService } from '@/controller/transactionService';
 import { groupService } from '@/controller/groupService';
-import { categoryService } from '@/controller/categoryService';
+import {    categoryService } from '@/controller/categoryService';
 
 const TransactionForm = ({ onSuccess, initialData = null }) => {
     const [amount, setAmount] = useState('');
     const [type, setType] = useState('DEPENSE');
+    const [types, setTypes] = useState([]);
     const [description, setDescription] = useState('');
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
     const [groupId, setGroupId] = useState('');
@@ -15,6 +16,16 @@ const TransactionForm = ({ onSuccess, initialData = null }) => {
     const [categoryId, setCategoryId] = useState();
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        const loadTypes = async () => {
+            try {
+                const data = await transactionService.getTypes();
+                setTypes(data);
+            } catch (err) { console.error(err); }
+        };
+        loadTypes();
+    }, []);
 
     useEffect(() => {
         const loadGroups = async () => {
@@ -42,7 +53,7 @@ const TransactionForm = ({ onSuccess, initialData = null }) => {
     useEffect(() => {
         if (initialData) {
             setAmount(initialData.amount.toString());
-            setType(initialData.type);
+            // setType(initialData.type);
             setDescription(initialData.description);
             setDate(new Date(initialData.date).toISOString().split('T')[0]);
             setGroupId(initialData.groupId ? initialData.groupId.toString() : '');
@@ -129,13 +140,16 @@ const TransactionForm = ({ onSuccess, initialData = null }) => {
                     <label className="text-sm font-medium text-gray-700 ml-1">
                         Type
                     </label>
-                    <select 
+                    <select
                         value={type}
                         onChange={(e) => setType(e.target.value)}
                         className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all bg-white"
                     >
-                        <option value="DEPENSE">Dépense</option>
-                        <option value="GAIN">Gain</option>
+                        {types.map((t) => (
+                            <option key={t.value} value={t.value}>
+                                {t.label}
+                            </option>
+                        ))}
                     </select>
                 </div>
 
