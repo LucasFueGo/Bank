@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Menu, X, LogOut, PieChart, Users, Folder, Search as SearchIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Settings } from '@/components/settings/Settings';
+import { Settings } from '@/components/Settings/Settings';
 
 function Header() {
     const { logout } = useContext(Context);
