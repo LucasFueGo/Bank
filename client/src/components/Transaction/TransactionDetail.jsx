@@ -41,7 +41,6 @@ const TransactionDetail = () => {
 
     const style = TYPE_STYLES[transaction.type] ?? { bg: 'bg-gray-500', sign: '', label: transaction.type };
 
-
     const handleDelete = async () => {
         setDeleting(true);
         setDeleteError('');

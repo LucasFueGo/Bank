@@ -9,6 +9,9 @@ const GroupDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const [group, setGroup] = useState(null);
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
 
     useEffect(() => {
         const load = async () => {
@@ -17,6 +20,19 @@ const GroupDetail = () => {
         };
         load();
     }, [id]);
+
+    const handleDelete = async () => {
+        setDeleting(true);
+        setDeleteError('');
+        try {
+            await groupService.delete(id);
+            navigate('/groups');
+        } catch (err) {
+            setDeleteError(err.error ?? "Impossible de supprimer le groupe");
+            setDeleting(false);
+            setConfirmingDelete(false);
+        }
+    };
 
     if (!group) return <Layout>Chargement...</Layout>;
 
@@ -43,6 +59,47 @@ const GroupDetail = () => {
                 <PieChart className="h-4 w-4" />
                 Statistiques
             </Button>
+
+
+            {/* BOUTON DELETE */}
+            <div className="mt-6">
+                {deleteError && <p className="text-sm text-red-500 mb-2">{deleteError}</p>}
+
+                {!confirmingDelete ? (
+                    <Button
+                        variant="outline"
+                        className="text-red-600 border-red-200 hover:bg-red-50"
+                        onClick={() => setConfirmingDelete(true)}
+                    >
+                        Supprimer le groupe
+                    </Button>
+                ) : (
+                    <div className="bg-white border border-red-100 rounded-xl p-4 space-y-3 max-w-md">
+                        <p className="text-sm text-gray-700">
+                            Supprimer le groupe « {group.name} » ? Ses {group.transactions.length} transaction(s)
+                            seront conservées mais ne seront plus associées à un groupe.
+                        </p>
+                        <div className="flex gap-2">
+                            <Button
+                                variant="outline"
+                                className="flex-1"
+                                onClick={() => setConfirmingDelete(false)}
+                                disabled={deleting}
+                            >
+                                Annuler
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                className="flex-1"
+                                onClick={handleDelete}
+                                disabled={deleting}
+                            >
+                                {deleting ? 'Suppression...' : 'Confirmer'}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </div>
 
             <div className="flex items-center gap-4 mb-6">
                 <h1 className="text-3xl font-bold">{group.name}</h1>

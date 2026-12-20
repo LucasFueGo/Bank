@@ -99,3 +99,22 @@ export const getGroupStats = async (req, res) => {
         res.status(500).json({ error: "Erreur lors du calcul des stats du groupe" });
     }
 };
+
+export const deleteGroupe = async (req, res) => {
+    const userId = req.user.userId;
+    const id = parseInt(req.params.id);
+
+    try {
+        const deletedGroupe = await prisma.group.delete({
+            where: { id, userId },
+        });
+
+        res.status(200).json(deletedGroupe);
+    } catch (error) {
+        if (error.code === "P2025") {
+            return res.status(404).json({ error: "Groupe introuvable ou non autorisée" });
+        }
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors de la suppression" });
+    }
+};
