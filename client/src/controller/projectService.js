@@ -18,11 +18,25 @@ export const projectService = {
         return res.data;
     },
     delete: async (id) => {
-        try{
-            const res = await apiClient.delete(`/projects/${id}`);
-            return res.data;
-        }catch (error) {
-            throw error.response?.data || { error: "Impossible de supprimer le projet" };
-        }
-    },    
+        const res = await apiClient.delete(`/projects/${id}`);
+        return res.data;
+    },
+    invite: async (id, name) => {
+        const res = await apiClient.post(`/projects/${id}/members`, { name });
+        return res.data;
+    },
+    removeMember: async (id, userId) => {
+        await apiClient.delete(`/projects/${id}/members/${userId}`);
+    },
+    getInvitations: async () => {
+        const res = await apiClient.get('/projects/invitations');
+        return res.data;
+    },
+    acceptInvitation: async (memberId) => {
+        const res = await apiClient.post(`/projects/invitations/${memberId}/accept`);
+        return res.data;
+    },
+    declineInvitation: async (memberId) => {
+        await apiClient.delete(`/projects/invitations/${memberId}`);
+    },   
 };

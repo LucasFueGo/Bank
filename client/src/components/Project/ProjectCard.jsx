@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, PiggyBank } from 'lucide-react';
+import { ChevronRight, PiggyBank, Users } from 'lucide-react';
 import ProgressRing from './ProgressRing';
 import { formatEUR, formatDate } from '@/utils/format';
 
@@ -22,6 +22,15 @@ const ProjectCard = ({ project }) => {
 
             <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-gray-900 truncate">{project.name}</h3>
+
+                {(project.memberCount > 1 || !project.isOwner) && (
+                    <p className="flex items-center gap-1 text-xs text-gray-400">
+                        <Users className="h-3 w-3" />
+                        {project.isOwner
+                            ? `Partagé avec ${project.memberCount - 1} personne${project.memberCount > 2 ? 's' : ''}`
+                            : `Projet de ${project.owner.name}`}
+                    </p>
+                )}
 
                 <p className="text-sm text-gray-600">
                     <span className="font-bold text-gray-900">{formatEUR(project.saved)}</span>

@@ -1,10 +1,10 @@
-import { useContext, useState } from 'react';
-import { Context } from '@/context/AuthContext';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Menu, X, LogOut, PieChart, Users, Folder, Search as SearchIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SettingsMenu from '@/components/Settings/SettingsMenu';
+import NotificationsBell from '@/components/notifications/NotificationsBell';
 
 function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -48,7 +48,10 @@ function Header() {
                             ))}
                         </nav>
 
+                        {/* CLOCHE NOTIFICATION + SETTING */}
                         <div className="flex items-center gap-2">
+                            <NotificationsBell />
+
                             <div className="hidden md:block">
                                 <SettingsMenu variant="icon" />
                             </div>
@@ -106,7 +109,10 @@ function Header() {
                                 ))}
                             </nav>
 
+                            {/* CLOCHE NOTIFICATION + SETTING */}
                             <div className="flex items-center gap-2">
+                                <NotificationsBell />
+                                
                                 <div className="hidden md:block">
                                     <SettingsMenu variant="icon" />
                                 </div>

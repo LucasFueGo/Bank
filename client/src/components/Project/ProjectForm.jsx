@@ -57,6 +57,10 @@ const ProjectForm = ({ onSuccess, initialData = null }) => {
         }
     };
 
+    const linkableGroups = groups.filter(
+        (g) => g.isOwner && (!g.project || g.project.id === initialData?.id)
+    ); 
+
     return (
         <div className="p-6">
             <h2 className="text-xl font-bold text-gray-900 text-center mb-4">
@@ -101,7 +105,7 @@ const ProjectForm = ({ onSuccess, initialData = null }) => {
                         className={`${inputClass} bg-white`}
                     >
                         <option value="">Aucun groupe</option>
-                        {groups.map((g) => (
+                        {linkableGroups.map((g) => (
                             <option key={g.id} value={g.id}>{g.name}</option>
                         ))}
                     </select>
