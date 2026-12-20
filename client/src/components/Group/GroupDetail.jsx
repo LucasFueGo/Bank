@@ -4,6 +4,7 @@ import Layout from '@/components/Layout/Layout';
 import { groupService } from '@/controller/groupService';
 import { Button } from '@/components/ui/Button';
 import { ArrowLeft, PieChart } from 'lucide-react'
+import { getTypeStyle } from '@/utils/transactionStyles';
 
 const GroupDetail = () => {
     const { id } = useParams();
@@ -114,14 +115,17 @@ const GroupDetail = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {group.transactions.map(t => (
-                            <tr key={t.id} className="border-t border-gray-100">
-                                <td className="py-3 px-4">{t.description}</td>
-                                <td className={`py-3 px-4 text-right font-bold ${t.type === 'GAIN' ? 'text-emerald-600' : 'text-red-500'}`}>
-                                    {t.type === 'GAIN' ? '+' : '-'} {t.amount.toFixed(2)} €
-                                </td>
-                            </tr>
-                        ))}
+                        {group.transactions.map(t => {
+                            const style = getTypeStyle(t.type);
+                            return (
+                                <tr key={t.id} className="border-t border-gray-100">
+                                    <td className="py-3 px-4">{t.description}</td>
+                                    <td className={`py-3 px-4 text-right font-bold whitespace-nowrap ${style.color}`}>
+                                        {style.sign}{t.amount.toFixed(2)} €
+                                    </td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>

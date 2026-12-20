@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout/Layout';
 import { Button } from '@/components/ui/Button';
 import { transactionService } from '@/controller/transactionService';
-
+import { getTypeStyle } from '@/utils/transactionStyles';
 
 const Search = ({}) => {
     const navigate = useNavigate();
@@ -74,26 +74,28 @@ const Search = ({}) => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {results.map((t) => (
-                                    <tr key={t.id} className="hover:bg-gray-50 transition cursor-pointer" onClick={() => navigate(`/transaction/${t.id}`)}>
-                                        <td className="py-3 px-4 font-medium text-gray-800">
-                                            {t.description}
-                                            <span className="block text-xs text-gray-400 font-normal sm:hidden">
+                                {results.map((t) => {
+                                    const style = getTypeStyle(t.type);
+
+                                    return (
+                                        <tr key={t.id} className="hover:bg-gray-50 transition cursor-pointer" onClick={() => navigate(`/transaction/${t.id}`)}>
+                                            <td className="py-3 px-4 font-medium text-gray-800">
+                                                {t.description}
+                                                <span className="block text-xs text-gray-400 font-normal sm:hidden">
+                                                    {formatDate(t.date)}
+                                                </span>
+                                            </td>
+
+                                            <td className="py-3 px-4 text-gray-500 hidden sm:table-cell">
                                                 {formatDate(t.date)}
-                                            </span>
-                                        </td>
-                                        
-                                        <td className="py-3 px-4 text-gray-500 hidden sm:table-cell">
-                                            {formatDate(t.date)}
-                                        </td>
-                                        
-                                        <td className={`py-3 px-4 text-right font-bold whitespace-nowrap ${
-                                            t.type === 'GAIN' ? 'text-emerald-600' : 'text-red-500'
-                                        }`}>
-                                            {t.type === 'GAIN' ? '+' : '-'} {t.amount.toFixed(2)} €
-                                        </td>
-                                    </tr>
-                                ))}
+                                            </td>
+
+                                            <td className={`py-3 px-4 text-right font-bold whitespace-nowrap ${style.color}`}>
+                                                {style.sign}{t.amount.toFixed(2)} €
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>

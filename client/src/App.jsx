@@ -10,6 +10,8 @@ import GroupStats from './components/Stats/GroupStats';
 import TransactionDetail from './components/Transaction/TransactionDetail'
 import Loader from './components/ui/Loader';
 import Search from './components/Search/Search';
+import ProjectDashboard from './components/Project/ProjectDashboard';
+import ProjectDetails from './components/Project/ProjectDetails';
 
 function App() {
   const { user, loading } = useContext(Context);
@@ -36,6 +38,14 @@ function App() {
         path="/stats" 
         element={user ? <Stats /> : <Navigate to="/Auth" />}
       />
+      <Route 
+        path="/projects" 
+        element={user ? <ProjectDashboard /> : <Navigate to="/Auth" />} 
+      />
+      <Route 
+        path="/projects/:id" 
+        element={user ? <ProjectDetails /> : <Navigate to="/Auth" />} 
+        />
       <Route 
         path="/groups" 
         element={user ? <GroupsList /> : <Navigate to="/Auth" />}
