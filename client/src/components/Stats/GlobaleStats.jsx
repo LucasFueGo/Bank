@@ -1,7 +1,19 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { DateContext } from '@/context/DateContext';
 import { statsService } from '@/controller/statsService';
-import { VIEW_MODES } from '@/context/DatesModes'
+import { VIEW_MODES } from '@/context/DatesModes';
+import { formatEUR, formatSignedEUR } from '@/utils/format';
+
+const Stat = ({ label, value, className = '' }) => (
+    <div className="flex flex-col min-w-0">
+        <span className="text-[11px] sm:text-xs text-gray-500 uppercase font-medium tracking-wide">
+            {label}
+        </span>
+        <span className={`font-bold text-base sm:text-lg whitespace-nowrap tabular-nums ${className}`}>
+            {value}
+        </span>
+    </div>
+);
 
 const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch = true }) => {
     const { month, setMonth, year, setYear, months, years, viewMode, setViewMode } = useContext(DateContext);
@@ -17,7 +29,6 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
                 } else {
                     stats = await statsService.getYearStats(year);
                 }
-                console.log(stats);
                 setglobalStats(stats);
                 
             } catch (error) {
@@ -89,25 +100,27 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
             </div>
 
             {/* Statistiques */}
-            <div className="grid grid-cols-4 gap-2 sm:gap-8 pt-2">
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 uppercase font-medium">Revenus</span>
-                    <span className="text-emerald-600 font-bold text-lg">+{globalStats.income.toFixed(2)} €</span>
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 uppercase font-medium">Dépenses</span>
-                    <span className="text-red-500 font-bold text-lg">-{globalStats.expense.toFixed(2)} €</span>
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 uppercase font-medium">Épargne</span>
-                    <span className="text-orange-500 font-bold text-lg">+{globalStats.saving.toFixed(2)} €</span>
-                </div>
-                <div className="flex flex-col">
-                    <span className="text-xs text-gray-500 uppercase font-medium">Solde</span>
-                    <span className={`font-bold text-lg ${globalStats.balance >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
-                        {globalStats.balance >= 0 ? '+' : ''}{globalStats.balance.toFixed(2)} € ({globalStats.balanceSave.toFixed(2)})
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-8 pt-2">
+                {/* Solde : en haut et pleine largeur sur mobile, dernière colonne sur écran large */}
+                <div className="col-span-3 sm:col-span-1 order-first sm:order-last rounded-xl bg-gray-50 p-3 sm:bg-transparent sm:p-0">
+                    <span className="text-[11px] sm:text-xs text-gray-500 uppercase font-medium tracking-wide">
+                        Solde
+                    </span>
+                    <span
+                        className={`block font-bold text-2xl sm:text-lg whitespace-nowrap tabular-nums ${
+                            globalStats.balance >= 0 ? 'text-gray-900' : 'text-red-600'
+                        }`}
+                    >
+                        {formatSignedEUR(globalStats.balance)}
+                    </span>
+                    <span className="block text-xs text-gray-500 whitespace-nowrap tabular-nums">
+                        Après épargne : {formatSignedEUR(globalStats.balanceSave)}
                     </span>
                 </div>
+
+                <Stat label="Revenus" value={formatSignedEUR(globalStats.income)} className="text-emerald-600" />
+                <Stat label="Dépenses" value={formatSignedEUR(-globalStats.expense)} className="text-red-500" />
+                <Stat label="Épargne" value={formatEUR(globalStats.saving)} className="text-orange-500" />
             </div>  
         </div>
     )

@@ -34,7 +34,7 @@ const SettingsMenu = ({ variant = 'icon', onOpen }) => {
     const modal = (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
                     <motion.div
                         key="settings-overlay"
                         initial={{ opacity: 0 }}
@@ -97,7 +97,6 @@ const SettingsMenu = ({ variant = 'icon', onOpen }) => {
                 </button>
             )}
 
-            {/* Rendu dans <body> : voir la note ci-dessous */}
             {createPortal(modal, document.body)}
         </>
     );

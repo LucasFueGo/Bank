@@ -8,15 +8,18 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  password  String
-  name      String   @unique
-  createdAt DateTime @default(now())
-  admin     Boolean  @default(false)
-  transactions Transaction[]
-  groups       Group[]
-  categories   Category[]
-  savingsAccounts SavingsAccount[]
+id                    Int      @id @default(autoincrement())
+  password            String
+  name                String   @unique
+  createdAt           DateTime @default(now())
+  admin               Boolean  @default(false)
+  transactions        Transaction[]
+  groups              Group[]
+  categories          Category[]
+  savingsAccounts     SavingsAccount[]
+  projects            Project[]
+  projectMemberships  ProjectMember[]
+  groupMemberships    GroupMember[]
 }
 
 model Transaction {
@@ -33,6 +36,8 @@ model Transaction {
   categoryId              Int
   category                Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   counterpartyAccount     String?
+  projectId               Int?
+  project                 Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
   @@unique([userId, externalId])
 }
@@ -40,8 +45,8 @@ model Transaction {
 enum TransactionType {
   GAIN
   DEPENSE
-  EPARGNE      // argent versé vers un compte épargne
-  DESEPARGNE   // argent reçu depuis un compte épargne
+  EPARGNE
+  DESEPARGNE
 }
 
 model SavingsAccount {
@@ -74,11 +79,55 @@ enum TransactionCategory {
   AUTRE
 }
 
+model GroupMember {
+  id        Int          @id @default(autoincrement())
+  status    MemberStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  groupId   Int
+  group     Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User         @relation(fields: [userId], references: [id])
+
+  @@unique([groupId, userId])
+}
+
 model Group {
-  id           Int           @id @default(autoincrement())
-  name         String
-  createdAt    DateTime      @default(now())
-  userId       Int
-  user         User          @relation(fields: [userId], references: [id])
-  transactions Transaction[]
+  id            Int           @id @default(autoincrement())
+  name          String
+  createdAt     DateTime      @default(now())
+  userId        Int
+  user          User          @relation(fields: [userId], references: [id])
+  transactions  Transaction[]
+  project       Project?
+  members       GroupMember[]
+}
+
+enum MemberStatus {
+  PENDING
+  ACCEPTED
+}
+
+model ProjectMember {
+  id        Int          @id @default(autoincrement())
+  status    MemberStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  projectId Int
+  project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User         @relation(fields: [userId], references: [id])
+
+  @@unique([projectId, userId])
+}
+model Project {
+  id            Int           @id @default(autoincrement())
+  name          String
+  targetAmount  Float?
+  targetDate    DateTime?
+  createdAt     DateTime      @default(now())
+  userId        Int
+  user          User          @relation(fields: [userId], references: [id])
+  groupId       Int?          @unique
+  group         Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  transactions  Transaction[]
+  members       ProjectMember[]
 }
