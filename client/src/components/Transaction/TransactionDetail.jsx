@@ -3,13 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout/Layout';
 import { Button } from '@/components/ui/Button';
 import { transactionService } from '@/controller/transactionService';
-
-const TYPE_STYLES = {
-    GAIN:       { bg: 'bg-emerald-500', sign: '+ ',  label: 'Gain' },
-    DEPENSE:    { bg: 'bg-red-500',     sign: '- ',  label: 'Dépense' },
-    EPARGNE:    { bg: 'bg-blue-500',  sign: '',    label: 'Épargne' },
-    DESEPARGNE: { bg: 'bg-purple-500',  sign: '',    label: "Retrait d'épargne" },
-};
+import { getTypeStyle } from '@/utils/transactionStyles.js';
 
 const TransactionDetail = () => {
     const { id } = useParams();
@@ -39,7 +33,7 @@ const TransactionDetail = () => {
     if (error) return <Layout><div className="p-8 text-center text-red-500">{error}</div></Layout>;
     if (!transaction) return null;
 
-    const style = TYPE_STYLES[transaction.type] ?? { bg: 'bg-gray-500', sign: '', label: transaction.type };
+    const style = getTypeStyle(transaction.type);
 
     const handleDelete = async () => {
         setDeleting(true);

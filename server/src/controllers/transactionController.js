@@ -1,15 +1,67 @@
 import prisma from '../config/db.js';
 import { TransactionType } from "@prisma/client";
+import { accessWhere, groupAccessWhere } from '../utils/projectAccess.js';
+
+const SAVINGS_TYPES = ["EPARGNE", "DESEPARGNE"];
+const VALID_TYPES = Object.values(TransactionType);
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+const resolveProjectId = async (userId, type, projectId) => {
+    if (!projectId || !SAVINGS_TYPES.includes(type)) return { projectId: null };
+
+    const project = await prisma.project.findFirst({
+        where: { id: parseInt(projectId), ...accessWhere(userId) },
+        select: { id: true },
+    });
+    if (!project) return { error: "Projet introuvable" };
+
+    return { projectId: project.id };
+};
+
+const resolveGroupId = async (userId, groupId) => {
+    if (!groupId) return { groupId: null };
+
+    const group = await prisma.group.findFirst({
+        where: { id: parseInt(groupId), ...groupAccessWhere(userId) },
+        select: { id: true },
+    });
+    if (!group) return { error: "Groupe introuvable" };
+
+    return { groupId: group.id };
+};
+
+const fetchSavingsTransactions = (userId, start, end) =>
+    prisma.transaction.findMany({
+        where: {
+            userId,
+            type: { in: SAVINGS_TYPES },
+            date: { gte: start, lt: end },
+        },
+        select: { amount: true, type: true, date: true },
+    });
+
+const summarizeSavings = (transactions) => {
+    let saved = 0;
+    let withdrawn = 0;
+
+    for (const t of transactions) {
+        if (t.type === "EPARGNE") saved += t.amount;
+        else withdrawn += t.amount;
+    }
+
+    return {
+        saved: round2(saved),
+        withdrawn: round2(withdrawn),
+        net: round2(saved - withdrawn),
+    };
+};
 
 export const getAllTransactions = async (req, res) => {
     try {
         const transactions = await prisma.transaction.findMany({
-            where: {
-                userId: req.user.userId
-            },
-            orderBy: {
-                date: 'desc'
-            }
+            where: { userId: req.user.userId },
+            orderBy: { date: 'desc' },
         });
 
         res.status(200).json(transactions);
@@ -21,18 +73,30 @@ export const getAllTransactions = async (req, res) => {
 
 export const createTransaction = async (req, res) => {
     const userId = req.user.userId;
-    const { amount, type, description, categoryId, date, groupId} = req.body;
+    const { amount, type, description, categoryId, date, groupId, projectId } = req.body;
+
+    if (!VALID_TYPES.includes(type)) {
+        return res.status(400).json({ error: "Type de transaction invalide" });
+    }
+
     try {
+        const project = await resolveProjectId(userId, type, projectId);
+        if (project.error) return res.status(400).json({ error: project.error });
+
+        const group = await resolveGroupId(userId, groupId);
+        if (group.error) return res.status(400).json({ error: group.error });
+
         const newTransaction = await prisma.transaction.create({
             data: {
                 amount: parseFloat(amount),
-                type: type,
-                description: description,
+                type,
+                description,
                 categoryId: categoryId || 1,
                 date: date ? new Date(date) : new Date(),
-                userId: userId,
-                groupId: groupId ? parseInt(groupId) : null,
-            }
+                userId,
+                groupId: group.groupId,
+                projectId: project.projectId,
+            },
         });
 
         res.status(201).json(newTransaction);
@@ -47,23 +111,18 @@ export const getTransactions = async (req, res) => {
     const { month, year } = req.query;
 
     try {
-        let whereClause = { userId };
+        const whereClause = { userId };
 
         if (month && year) {
-            const startDate = new Date(year, month - 1, 1);
-            const endDate = new Date(year, month, 0, 23, 59, 59);
-
             whereClause.date = {
-                gte: startDate,
-                lte: endDate
+                gte: new Date(Date.UTC(year, month - 1, 1)),
+                lt: new Date(Date.UTC(year, month, 1)),
             };
         }
 
         const transactions = await prisma.transaction.findMany({
             where: whereClause,
-            orderBy: {
-                date: 'desc'
-            }
+            orderBy: { date: 'desc' },
         });
 
         res.status(200).json(transactions);
@@ -79,14 +138,12 @@ export const getTransactionById = async (req, res) => {
 
     try {
         const transaction = await prisma.transaction.findFirst({
-            where: { 
-                id: parseInt(id), 
-                userId: userId 
-            },
+            where: { id: parseInt(id), userId },
             include: {
                 category: true,
-                group: true
-            }
+                group: true,
+                project: { select: { id: true, name: true } },
+            },
         });
 
         if (!transaction) {
@@ -98,7 +155,7 @@ export const getTransactionById = async (req, res) => {
         console.error(error);
         res.status(500).json({ error: "Erreur lors de la récupération de la transaction" });
     }
-}; 
+};
 
 const TYPE_LABELS = {
     GAIN: "Revenu",
@@ -108,7 +165,7 @@ const TYPE_LABELS = {
 };
 
 export const getTransactionTypes = (req, res) => {
-    const types = Object.values(TransactionType).map((value) => ({
+    const types = VALID_TYPES.map((value) => ({
         value,
         label: TYPE_LABELS[value] ?? value,
     }));
@@ -116,29 +173,40 @@ export const getTransactionTypes = (req, res) => {
 };
 
 export const updateTransaction = async (req, res) => {
-    const { id } = req.params;
+    const id = parseInt(req.params.id);
     const userId = req.user.userId;
-    
-    const { amount, type, description, categoryId, date, groupId } = req.body;
+    const { amount, type, description, categoryId, date, groupId, projectId } = req.body;
+
+    if (!VALID_TYPES.includes(type)) {
+        return res.status(400).json({ error: "Type de transaction invalide" });
+    }
 
     try {
+        const existingTransaction = await prisma.transaction.findFirst({
+            where: { id, userId },
+        });
+
         if (!existingTransaction) {
             return res.status(404).json({ error: "Transaction introuvable ou non autorisée" });
         }
 
+        const project = await resolveProjectId(userId, type, projectId);
+        if (project.error) return res.status(400).json({ error: project.error });
+
+        const group = await resolveGroupId(userId, groupId);
+        if (group.error) return res.status(400).json({ error: group.error });
+
         const updatedTransaction = await prisma.transaction.update({
-            where: {
-                userId,
-                id: parseInt(id)
-            },
+            where: { id },
             data: {
                 amount: parseFloat(amount),
                 type,
                 description,
-                categoryId: parseInt(categoryId), 
+                categoryId: parseInt(categoryId),
                 date: date ? new Date(date) : undefined,
-                groupId: groupId ? parseInt(groupId) : null
-            }
+                groupId: group.groupId,
+                projectId: project.projectId,
+            },
         });
 
         res.status(200).json(updatedTransaction);
@@ -167,7 +235,7 @@ export const deleteTransaction = async (req, res) => {
     }
 };
 
-export const search = async(req, res) => {
+export const search = async (req, res) => {
     const userId = req.user.userId;
     const searchQuery = req.params.search;
 
@@ -178,32 +246,19 @@ export const search = async(req, res) => {
     try {
         const transactions = await prisma.transaction.findMany({
             where: {
-                userId: userId,
-                OR: [
-                    {
-                        description: {
-                            contains: searchQuery,
-                            mode: 'insensitive'
-                        }
-                    }
-                ]
+                userId,
+                description: { contains: searchQuery, mode: 'insensitive' },
             },
-            orderBy: {
-                date: 'desc'
-            },
-            include: {
-                category: true,
-                group: true
-            }
+            orderBy: { date: 'desc' },
+            include: { category: true, group: true },
         });
 
         res.status(200).json(transactions);
-
     } catch (error) {
         console.error("Erreur dans search:", error);
         res.status(500).json({ error: "Erreur lors de la recherche des transactions" });
     }
-}
+};
 
 export const getMonthSavings = async (req, res) => {
     const userId = req.user.userId;
@@ -236,7 +291,6 @@ export const getYearSavings = async (req, res) => {
     try {
         const transactions = await fetchSavingsTransactions(userId, start, end);
 
-        // Regroupement par mois (0 à 11)
         const byMonth = Array.from({ length: 12 }, () => []);
         for (const t of transactions) {
             byMonth[t.date.getUTCMonth()].push(t);
@@ -254,40 +308,4 @@ export const getYearSavings = async (req, res) => {
         console.error(error);
         res.status(500).json({ error: "Erreur lors du calcul de l'épargne de l'année" });
     }
-};
-
-const existingTransaction = (userId, id) => 
-    prisma.transaction.findFirst({
-            where: {
-                id: parseInt(id),
-                userId
-            }
-        });
-
-const round2 = (n) => Math.round(n * 100) / 100;
-
-const fetchSavingsTransactions = (userId, start, end) =>
-    prisma.transaction.findMany({
-        where: {
-            userId,
-            type: { in: ["EPARGNE", "DESEPARGNE"] },
-            date: { gte: start, lt: end },
-        },
-        select: { amount: true, type: true, date: true },
-    });
-
-const summarizeSavings = (transactions) => {
-    let saved = 0;
-    let withdrawn = 0;
-
-    for (const t of transactions) {
-        if (t.type === "EPARGNE") saved += t.amount;
-        else withdrawn += t.amount;
-    }
-
-    return {
-        saved: round2(saved),
-        withdrawn: round2(withdrawn),
-        net: round2(saved - withdrawn),
-    };
 };

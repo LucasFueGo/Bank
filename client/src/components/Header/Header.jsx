@@ -1,26 +1,21 @@
-import { useContext, useState } from 'react';
-import { Context } from '@/context/AuthContext';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/Button';
 import { Menu, X, LogOut, PieChart, Users, Folder, Search as SearchIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SettingsMenu from '@/components/Settings/SettingsMenu';
+import NotificationsBell from '@/components/Notifications/NotificationsBell';
 
 function Header() {
-    const { logout } = useContext(Context);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const menuItems = [
         { label: "Dashboard", icon: Users, href: "/" }, 
         { label: "Statistiques", icon: PieChart, href: "/stats" },
+        { label: "Projects", icon: Folder, href: "/projects" },
         { label: "Groupes", icon: Folder, href: "/groups" },
         { label: "Search", icon: SearchIcon, href: "/search" }
     ];
-
-    const handleLogout = () => {
-        logout();
-        setIsMenuOpen(false);
-    };
 
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
@@ -53,21 +48,10 @@ function Header() {
                             ))}
                         </nav>
 
-                        {/* <div className="flex items-center gap-2">
-                            <div className="hidden md:block">
-                                <Button variant="ghost" className="text-red-700 hover:text-red-900 hover:bg-red-50" onClick={handleLogout}>
-                                    Se déconnecter
-                                </Button>
-                            </div>
-
-                            <div className="md:hidden">
-                                <Button variant="ghost" size="icon" onClick={toggleMenu}>
-                                    <Menu className="h-6 w-6 text-red-900" />
-                                </Button>
-                            </div>
-                        </div> */}
-
+                        {/* CLOCHE NOTIFICATION + SETTING */}
                         <div className="flex items-center gap-2">
+                            <NotificationsBell />
+
                             <div className="hidden md:block">
                                 <SettingsMenu variant="icon" />
                             </div>
@@ -125,17 +109,10 @@ function Header() {
                                 ))}
                             </nav>
 
-                            {/* <div className="mt-auto pt-6 border-t border-gray-100">
-                                <Button 
-                                    variant="destructive" 
-                                    className="w-full flex items-center justify-center gap-2 py-6 rounded-xl"
-                                    onClick={handleLogout}
-                                >
-                                    <LogOut className="h-4 w-4" />
-                                    Se déconnecter
-                                </Button>
-                            </div> */}
+                            {/* CLOCHE NOTIFICATION + SETTING */}
                             <div className="flex items-center gap-2">
+                                <NotificationsBell />
+                                
                                 <div className="hidden md:block">
                                     <SettingsMenu variant="icon" />
                                 </div>

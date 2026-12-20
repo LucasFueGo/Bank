@@ -3,16 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { transactionService } from '@/controller/transactionService';
 import { Button } from '@/components/ui/Button';
 import { Pencil } from 'lucide-react';
-
-
-const TYPE_STYLES = {
-    GAIN:       { color: 'text-emerald-600', sign: '+' },
-    DEPENSE:    { color: 'text-red-500',     sign: '-' },
-    EPARGNE:    { color: 'text-blue-500',  sign: ''  },
-    DESEPARGNE: { color: 'text-purple-500',  sign: ''  },
-};
-
-const DEFAULT_STYLE = { color: 'text-gray-500', sign: '' };
+import { getTypeStyle } from '@/utils/transactionStyles.js';
 
 const TransactionsList = ({ refreshTrigger, month, year, onEdit, data=false }) => {
     const navigate = useNavigate();
@@ -67,7 +58,7 @@ const TransactionsList = ({ refreshTrigger, month, year, onEdit, data=false }) =
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                     {transactions.map((t) => {
-                        const style = TYPE_STYLES[t.type] ?? DEFAULT_STYLE;
+                        const style = getTypeStyle(t.type);
 
                         return (
                             <tr key={t.id} className="hover:bg-gray-50 transition cursor-pointer" onClick={() => navigate(`/transaction/${t.id}`)}>
@@ -83,7 +74,7 @@ const TransactionsList = ({ refreshTrigger, month, year, onEdit, data=false }) =
                                 </td>
 
                                 <td className={`py-3 px-4 text-right font-bold whitespace-nowrap ${style.color}`}>
-                                    {style.sign} {t.amount.toFixed(2)} €
+                                    {style.sign}{t.amount.toFixed(2)} €
                                 </td>
 
                                 {/* BOUTON MODIFIER */}
