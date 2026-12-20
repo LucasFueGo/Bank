@@ -148,28 +148,24 @@ export const updateTransaction = async (req, res) => {
     }
 };
 
-export const deleteTransaction = async(req,res) =>{
+export const deleteTransaction = async (req, res) => {
     const userId = req.user.userId;
-    const { id } = req.params;
+    const id = parseInt(req.params.id);
 
-    try{
-        if (!existingTransaction) {
-            return res.status(404).json({ error: "Transaction introuvable ou non autorisée" });
-        }
-
+    try {
         const deletedTransaction = await prisma.transaction.delete({
-            where:{
-                userId,
-                id: parseInt(id)
-            }
+            where: { id, userId },
         });
 
         res.status(200).json(deletedTransaction);
-    }catch(e){
-        res.status(500).json({ error: "Erreur lors de la modification" });
-
+    } catch (error) {
+        if (error.code === "P2025") {
+            return res.status(404).json({ error: "Transaction introuvable ou non autorisée" });
+        }
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors de la suppression" });
     }
-}
+};
 
 export const search = async(req, res) => {
     const userId = req.user.userId;

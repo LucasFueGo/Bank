@@ -6,10 +6,10 @@ import { Pencil } from 'lucide-react';
 
 
 const TYPE_STYLES = {
-        GAIN:       { color: 'text-emerald-600', sign: '+' },
-        DEPENSE:    { color: 'text-red-500',     sign: '-' },
-        EPARGNE:    { color: 'text-orange-500',  sign: ''  },
-        DESEPARGNE: { color: 'text-orange-500',  sign: ''  },
+    GAIN:       { color: 'text-emerald-600', sign: '+' },
+    DEPENSE:    { color: 'text-red-500',     sign: '-' },
+    EPARGNE:    { color: 'text-blue-500',  sign: ''  },
+    DESEPARGNE: { color: 'text-purple-500',  sign: ''  },
 };
 
 const DEFAULT_STYLE = { color: 'text-gray-500', sign: '' };

@@ -41,7 +41,16 @@ GET http://localhost:3000/api/transactions
 Authorization: Bearer {{authToken}}
 
 ### delete transaction 
-DELETE http://localhost:3000/api/transactions/170
+DELETE http://localhost:3000/api/transactions/148
+Authorization: Bearer {{authToken}}
+
+### delete transaction inexistante (attendu : 404)
+DELETE http://localhost:3000/api/transactions/999999
+Authorization: Bearer {{authToken}}
+
+### delete transaction d'un autre utilisateur (attendu : 404)
+# utilise l'id d'une transaction créée avec un autre compte
+DELETE http://localhost:3000/api/transactions/167
 Authorization: Bearer {{authToken}}
 
 ### Récupérer les transactions de Février 2026
