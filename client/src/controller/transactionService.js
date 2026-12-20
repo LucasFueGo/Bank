@@ -50,6 +50,15 @@ export const transactionService = {
         }
     },
 
+    delete: async (id) => {
+        try{
+            const res = await apiClient.delete(`/transactions/${id}`);
+            return res.data;
+        }catch (error) {
+            throw error.response?.data || { error: "Impossible de supprimer la transaction" };
+        }
+    },
+
     create: async (transactionData) => {
         try {
             const response = await apiClient.post('/transactions', transactionData);

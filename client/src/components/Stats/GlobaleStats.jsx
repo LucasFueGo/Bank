@@ -17,7 +17,6 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
                 } else {
                     stats = await statsService.getYearStats(year);
                 }
-                console.log(stats);
                 setglobalStats(stats);
                 
             } catch (error) {
@@ -100,7 +99,7 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
                 </div>
                 <div className="flex flex-col">
                     <span className="text-xs text-gray-500 uppercase font-medium">Épargne</span>
-                    <span className="text-orange-500 font-bold text-lg">+{globalStats.saving.toFixed(2)} €</span>
+                    <span className="text-blue-500 font-bold text-lg">+{globalStats.saving.toFixed(2)} €</span>
                 </div>
                 <div className="flex flex-col">
                     <span className="text-xs text-gray-500 uppercase font-medium">Solde</span>
