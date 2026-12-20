@@ -1,22 +1,29 @@
 import { useContext, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings as SettingsIcon, X, LogOut } from 'lucide-react';
+import { Settings as SettingsIcon, X, LogOut, KeyRound, PiggyBank } from 'lucide-react';
 import { Context } from '@/context/AuthContext';
 import { Button } from '@/components/ui/Button';
 import SavingsAccountsSettings from './SavingsAccountsSettings';
+import SettingsSection from './SettingsSection';
+import PasswordSettings from './PasswordSettings';
 
-// variant "icon"  : simple roue crantée (header desktop)
-// variant "menu"  : ligne "Paramètres" (menu mobile)
 const SettingsMenu = ({ variant = 'icon', onOpen }) => {
     const { logout } = useContext(Context);
     const [isOpen, setIsOpen] = useState(false);
+    const [openSection, setOpenSection] = useState(null);
+
+    const toggleSection = (name) => setOpenSection((current) => (current === name ? null : name));
 
     const open = () => {
         setIsOpen(true);
         if (onOpen) onOpen();
     };
-    const close = () => setIsOpen(false);
+
+    const close = () => {
+        setIsOpen(false);
+        setOpenSection(null);
+    };
 
     // Fermeture avec la touche Échap
     useEffect(() => {
@@ -61,7 +68,25 @@ const SettingsMenu = ({ variant = 'icon', onOpen }) => {
                             </Button>
                         </div>
 
-                        <SavingsAccountsSettings />
+                        <div className="space-y-3">
+                            <SettingsSection
+                                icon={KeyRound}
+                                title="Mot de passe"
+                                isOpen={openSection === 'password'}
+                                onToggle={() => toggleSection('password')}
+                            >
+                                <PasswordSettings />
+                            </SettingsSection>
+
+                            <SettingsSection
+                                icon={PiggyBank}
+                                title="Comptes épargne"
+                                isOpen={openSection === 'savings'}
+                                onToggle={() => toggleSection('savings')}
+                            >
+                                <SavingsAccountsSettings />
+                            </SettingsSection>
+                        </div>
 
                         <div className="pt-4 border-t border-gray-100">
                             <Button
