@@ -119,11 +119,20 @@ export const updateTransaction = async (req, res) => {
     const { id } = req.params;
     const userId = req.user.userId;
     
-    const { amount, type, description, categoryId, date, groupId } = req.body;
+    const { amount, type, description, categoryId, date, groupId, projectId } = req.body;
 
     try {
         if (!existingTransaction) {
             return res.status(404).json({ error: "Transaction introuvable ou non autorisée" });
+        }
+
+        let validProjectId = null;
+        if (projectId && ["EPARGNE", "DESEPARGNE"].includes(existingTransaction.type)) {
+            const project = await prisma.project.findFirst({
+                where: { id: parseInt(projectId), userId },
+            });
+            if (!project) return res.status(400).json({ error: "Projet introuvable" });
+            validProjectId = project.id;
         }
 
         const updatedTransaction = await prisma.transaction.update({
@@ -137,7 +146,8 @@ export const updateTransaction = async (req, res) => {
                 description,
                 categoryId: parseInt(categoryId), 
                 date: date ? new Date(date) : undefined,
-                groupId: groupId ? parseInt(groupId) : null
+                groupId: groupId ? parseInt(groupId) : null,
+                projectId: validProjectId,
             }
         });
 

@@ -100,7 +100,7 @@ export const getGroupStats = async (req, res) => {
     }
 };
 
-export const deleteGroupe = async (req, res) => {
+export const deleteGroup = async (req, res) => {
     const userId = req.user.userId;
     const id = parseInt(req.params.id);
 
