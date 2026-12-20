@@ -52,8 +52,8 @@ function Header() {
                         <div className="flex items-center gap-2">
                             <NotificationsBell />
 
-                            <div className="mt-auto pt-6 border-t border-gray-100">
-                                <SettingsMenu variant="menu" />
+                            <div className="hidden sm:block">
+                                <SettingsMenu variant="icon" />
                             </div>
 
                             <div className="md:hidden">
