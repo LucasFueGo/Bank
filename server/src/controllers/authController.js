@@ -60,3 +60,40 @@ export const getMe = async (req, res) => {
         res.status(500).json({ error: "Server error" });
     }
 };
+
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 72;
+
+export const changePassword = async (req, res) => {
+    const userId = req.user.userId;
+    const { currentPassword, newPassword } = req.body;
+
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+        return res.status(400).json({ error: "Mot de passe actuel et nouveau mot de passe requis" });
+    }
+    if (newPassword.length < MIN_PASSWORD_LENGTH || newPassword.length > MAX_PASSWORD_LENGTH) {
+        return res.status(400).json({
+            error: `Le nouveau mot de passe doit faire entre ${MIN_PASSWORD_LENGTH} et ${MAX_PASSWORD_LENGTH} caractères`,
+        });
+    }
+    if (newPassword === currentPassword) {
+        return res.status(400).json({ error: "Le nouveau mot de passe doit être différent de l'actuel" });
+    }
+
+    try {
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user) return res.status(404).json({ error: "Utilisateur introuvable" });
+
+        const isMatch = await bcrypt.compare(currentPassword, user.password);
+        // 400 et non 401/403 : ces codes pourraient déclencher une déconnexion automatique côté front
+        if (!isMatch) return res.status(400).json({ error: "Mot de passe actuel incorrect" });
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await prisma.user.update({ where: { id: userId }, data: { password: hashedPassword } });
+
+        res.status(204).end();
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors du changement de mot de passe" });
+    }
+};

@@ -55,13 +55,10 @@ const SavingsAccountsSettings = () => {
 
     return (
         <section className="space-y-3">
-            <div>
-                <h3 className="text-sm font-semibold text-gray-900">Comptes épargne</h3>
-                <p className="text-xs text-gray-500">
-                    Les virements vers ces comptes seront classés en épargne
-                    et non en dépenses lors de l'import CSV.
-                </p>
-            </div>
+            <p className="text-xs text-gray-500">
+                Les virements vers ces comptes seront classés en épargne
+                et non en dépenses lors de l'import CSV.
+            </p>
 
             {accounts.length === 0 ? (
                 <p className="text-sm text-gray-400">Aucun compte épargne enregistré.</p>
