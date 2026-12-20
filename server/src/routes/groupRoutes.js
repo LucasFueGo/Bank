@@ -3,7 +3,8 @@ import {
     createGroup, 
     getGroups, 
     getGroupById,
-    getGroupStats
+    getGroupStats,
+    deleteGroupe
 } from '../controllers/groupController.js';
 import { authenticateToken } from '../middleware/authMiddleware.js';
 
@@ -12,6 +13,7 @@ router.use(authenticateToken);
 
 router.post('/', createGroup);
 router.get('/', getGroups);
+router.delete('/:id', deleteGroupe);
 router.get('/:id', getGroupById);
 router.get('/:id/stats', getGroupStats);
 
