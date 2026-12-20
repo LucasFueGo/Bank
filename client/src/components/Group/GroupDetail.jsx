@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Layout from '@/components/Layout/Layout';
 import { groupService } from '@/controller/groupService';
 import { Button } from '@/components/ui/Button';
-import MembersPanel from '@/components/members/MembersPanel';
+import MembersPanel from '@/components/Members/MembersPanel';
 import { ArrowLeft, PieChart } from 'lucide-react';
 import { getTypeStyle } from '@/utils/transactionStyles';
 import { formatEUR, formatDate } from '@/utils/format';

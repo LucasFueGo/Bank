@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import ProgressRing from '@/components/Project/ProgressRing';
 import ProjectForm from '@/components/Project/ProjectForm';
-import MembersPanel from '@/components/members/MembersPanel';
+import MembersPanel from '@/components/Members/MembersPanel';
 import { projectService } from '@/controller/projectService';
 import { formatEUR, formatDate } from '@/utils/format';
 import { getTypeStyle } from '@/utils/transactionStyles';

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Menu, X, LogOut, PieChart, Users, Folder, Search as SearchIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SettingsMenu from '@/components/Settings/SettingsMenu';
-import NotificationsBell from '@/components/notifications/NotificationsBell';
+import NotificationsBell from '@/components/Notifications/NotificationsBell';
 
 function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
