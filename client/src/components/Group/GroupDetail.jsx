@@ -4,7 +4,7 @@ import Layout from '@/components/Layout/Layout';
 import { groupService } from '@/controller/groupService';
 import { Button } from '@/components/ui/Button';
 import { ArrowLeft, PieChart } from 'lucide-react'
-import { getTypeStyle } from '@/utils/transactionStyles';
+import { getTypeStyle } from '@/utils/transactionStyles.js';
 
 const GroupDetail = () => {
     const { id } = useParams();

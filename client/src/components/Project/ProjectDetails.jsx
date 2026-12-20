@@ -8,7 +8,7 @@ import ProgressRing from '@/components/Project/ProgressRing';
 import ProjectForm from '@/components/Project/ProjectForm';
 import { projectService } from '@/controller/projectService';
 import { formatEUR, formatDate } from '@/utils/format';
-import { getTypeStyle } from '@/utils/transactionStyles';
+import { getTypeStyle } from '@/utils/transactionStyles.js';
 
 const Stat = ({ label, value, className = 'text-gray-900' }) => (
     <div>

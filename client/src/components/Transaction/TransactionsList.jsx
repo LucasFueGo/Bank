@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { transactionService } from '@/controller/transactionService';
 import { Button } from '@/components/ui/Button';
 import { Pencil } from 'lucide-react';
-import { getTypeStyle } from '@/utils/transactionStyles';
+import { getTypeStyle } from '@/utils/transactionStyles.js';
 
 const TransactionsList = ({ refreshTrigger, month, year, onEdit, data=false }) => {
     const navigate = useNavigate();

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout/Layout';
 import { Button } from '@/components/ui/Button';
 import { transactionService } from '@/controller/transactionService';
-import { getTypeStyle } from '@/utils/transactionStyles';
+import { getTypeStyle } from '@/utils/transactionStyles.js';
 
 const TransactionDetail = () => {
     const { id } = useParams();
