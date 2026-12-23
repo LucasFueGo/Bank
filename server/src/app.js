@@ -9,10 +9,13 @@ import statsRoutes from './routes/statsRoutes.js';
 import csvRoutes from './routes/csvRoutes.js';
 import savingRoutes from './routes/savingRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
+import prisma from './config/db.js';
 
 dotenv.config();
 
 const app = express();
+
+app.set('trust proxy', 1);
 
 const allowedOrigins = [
     process.env.ORIGIN,                      

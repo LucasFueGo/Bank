@@ -1,13 +1,13 @@
 import express from 'express';
-import { rateLimit } from 'express-rate-limit'
 import { login, register, getMe, changePassword } from '../controllers/authController.js';
 import { authenticateToken } from '../middleware/authMiddleware.js';
-
-const passwordLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
+import { validate } from '../middleware/validate.js';
+import { loginLimiter, registerLimiter, passwordLimiter } from '../middleware/rateLimiter.js';
+import { loginSchema, registerSchema } from '../validators/schemas.js';
 
 const router = express.Router();
-router.post('/login', login);
-router.post('/register', register);
+router.post('/login', loginLimiter, validate(loginSchema), login);
+router.post('/register', registerLimiter, validate(registerSchema), register);
 router.get('/me',authenticateToken, getMe);
 router.put('/password', authenticateToken, passwordLimiter, changePassword);
 
