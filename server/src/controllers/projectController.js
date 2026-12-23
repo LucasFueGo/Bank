@@ -1,7 +1,7 @@
 import prisma from '../config/db.js';
+import { round2 } from '../utils/math.js';
 import { accessWhere, detachOrphanedGroupTransactions } from '../utils/projectAccess.js';
 
-const round2 = (n) => Math.round(n * 100) / 100;
 const SAVINGS = ['EPARGNE', 'DESEPARGNE'];
 
 const userSelect = { select: { id: true, name: true } };

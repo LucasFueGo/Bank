@@ -1,11 +1,11 @@
 import prisma from '../config/db.js';
 import { TransactionType } from "@prisma/client";
 import { accessWhere, groupAccessWhere } from '../utils/projectAccess.js';
+import { round2 } from '../utils/math.js';
+import { getDefaultCategoryId } from '../utils/categories.js';
 
 const SAVINGS_TYPES = ["EPARGNE", "DESEPARGNE"];
 const VALID_TYPES = Object.values(TransactionType);
-
-const round2 = (n) => Math.round(n * 100) / 100;
 
 const resolveProjectId = async (userId, type, projectId) => {
     if (!projectId || !SAVINGS_TYPES.includes(type)) return { projectId: null };
@@ -29,6 +29,18 @@ const resolveGroupId = async (userId, groupId) => {
     if (!group) return { error: "Groupe introuvable" };
 
     return { groupId: group.id };
+};
+
+const resolveCategoryId = async (userId, categoryId) => {
+    if (categoryId == null) return { categoryId: await getDefaultCategoryId(userId) };
+
+    const category = await prisma.category.findFirst({
+        where: { id: categoryId, userId },
+        select: { id: true },
+    });
+    if (!category) return { error: "Catégorie introuvable" };
+
+    return { categoryId: category.id };
 };
 
 const fetchSavingsTransactions = (userId, start, end) =>
@@ -86,12 +98,15 @@ export const createTransaction = async (req, res) => {
         const group = await resolveGroupId(userId, groupId);
         if (group.error) return res.status(400).json({ error: group.error });
 
+        const category = await resolveCategoryId(userId, categoryId);
+        if (category.error) return res.status(400).json({ error: category.error });
+
         const newTransaction = await prisma.transaction.create({
             data: {
                 amount: parseFloat(amount),
                 type,
                 description,
-                categoryId: categoryId || 1,
+                categoryId: category.categoryId,
                 date: date ? new Date(date) : new Date(),
                 userId,
                 groupId: group.groupId,
@@ -196,13 +211,20 @@ export const updateTransaction = async (req, res) => {
         const group = await resolveGroupId(userId, groupId);
         if (group.error) return res.status(400).json({ error: group.error });
 
+        let nextCategoryId = existingTransaction.categoryId;
+        if (categoryId != null) {
+            const category = await resolveCategoryId(userId, categoryId);
+            if (category.error) return res.status(400).json({ error: category.error });
+            nextCategoryId = category.categoryId;
+        }
+
         const updatedTransaction = await prisma.transaction.update({
             where: { id },
             data: {
                 amount: parseFloat(amount),
                 type,
                 description,
-                categoryId: parseInt(categoryId),
+                categoryId: nextCategoryId,
                 date: date ? new Date(date) : undefined,
                 groupId: group.groupId,
                 projectId: project.projectId,
