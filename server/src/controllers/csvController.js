@@ -1,6 +1,7 @@
 import { parse } from "csv-parse/sync";
 import prisma from "../config/db.js";
 import { normalizeIban } from "../utils/iban.js";
+import { getDefaultCategoryId } from "../utils/categories.js";
 
 const parseDate = (str) => {
   const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/.exec(str?.trim() ?? "");
@@ -28,16 +29,6 @@ const parseAmount = (str) => {
     s = s.replace(/,/g, "");
   }
   return Number(s);
-};
-
-// Catégorie par défaut de l'utilisateur (créée si elle n'existe pas)
-const getDefaultCategoryId = async (userId) => {
-  const category = await prisma.category.upsert({
-    where: { userId_name: { userId, name: "Autre" } },
-    update: {},
-    create: { userId, name: "Autre" },
-  });
-  return category.id;
 };
 
 export const uploadCsv = async (req, res) => {

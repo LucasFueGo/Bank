@@ -1,7 +1,7 @@
 import prisma from '../config/db.js';
+import { round2 } from '../utils/math.js';
 import { groupAccessWhere, detachOrphanedGroupTransactions } from '../utils/projectAccess.js';
 
-const round2 = (n) => Math.round(n * 100) / 100;
 const userSelect = { select: { id: true, name: true } };
 
 const memberSelect = { where: { status: 'ACCEPTED' }, include: { user: userSelect } };

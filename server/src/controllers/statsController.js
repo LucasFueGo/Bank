@@ -9,8 +9,8 @@ export const getMonthlyStats = async (req, res) => {
     }
 
     try {
-        const startDate = new Date(year, month - 1, 1);
-        const endDate = new Date(year, month, 0, 23, 59, 59);
+        const startDate = new Date(Date.UTC(year, month - 1, 1));
+        const endDate = new Date(Date.UTC(year, month, 1));
 
         const stats = await prisma.transaction.groupBy({
             by: ['type'],
@@ -18,7 +18,7 @@ export const getMonthlyStats = async (req, res) => {
                 userId: userId,
                 date: {
                     gte: startDate,
-                    lte: endDate
+                    lt: endDate
                 }
             },
             _sum: {
@@ -63,8 +63,8 @@ export const getYearStats = async (req, res) => {
     }
 
     try {
-        const startDate = new Date(year, 0, 1); 
-        const endDate = new Date(year, 11, 31, 23, 59, 59);
+        const startDate = new Date(Date.UTC(year, 0, 1)); 
+        const endDate = new Date(Date.UTC(Number(year) + 1, 0, 1));
 
         const stats = await prisma.transaction.groupBy({
             by: ['type'],
@@ -72,7 +72,7 @@ export const getYearStats = async (req, res) => {
                 userId: userId,
                 date: {
                     gte: startDate,
-                    lte: endDate
+                    lt: endDate
                 }
             },
             _sum: {
@@ -118,11 +118,11 @@ export const getExpensesByCategory = async (req, res) => {
         let startDate, endDate;
 
         if (month) {
-            startDate = new Date(year, month - 1, 1);
-            endDate = new Date(year, month, 0, 23, 59, 59);
+            startDate = new Date(Date.UTC(year, month - 1, 1));
+            endDate = new Date(Date.UTC(year, month, 1));
         } else {
-            startDate = new Date(year, 0, 1);
-            endDate = new Date(year, 11, 31, 23, 59, 59);
+            startDate = new Date(Date.UTC(year, 0, 1));
+            endDate = new Date(Date.UTC(Number(year) + 1, 0, 1));
         }
 
         const stats = await prisma.transaction.groupBy({
@@ -130,7 +130,7 @@ export const getExpensesByCategory = async (req, res) => {
             where: {
                 userId: userId,
                 type: 'DEPENSE',
-                date: { gte: startDate, lte: endDate }
+                date: { gte: startDate, lt: endDate }
             },
             _sum: { amount: true }
         });

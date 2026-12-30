@@ -40,6 +40,9 @@ model Transaction {
   project                 Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
   @@unique([userId, externalId])
+  @@index([userId, date])
+  @@index([groupId])
+  @@index([projectId])
 }
 
 enum TransactionType {
@@ -67,16 +70,6 @@ model Category {
   transactions Transaction[]
 
   @@unique([userId, name])
-}
-
-enum TransactionCategory {
-  NOURRITURE
-  LOISIR
-  JEU
-  TRANSPORT
-  SALAIRE
-  CADEAU
-  AUTRE
 }
 
 model GroupMember {
