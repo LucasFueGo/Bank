@@ -33,6 +33,7 @@ export const transactionSchema = z.object({
     categoryId: optionalId.optional(),
     groupId: optionalId.optional(),
     projectId: optionalId.optional(),
+    savingsAccountId: optionalId.optional(),
     date: z.preprocess(
         (v) => (v === '' || v === null ? undefined : v),
         z.coerce.date({ invalid_type_error: "Date invalide" }).optional()

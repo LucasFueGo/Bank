@@ -43,6 +43,19 @@ const resolveCategoryId = async (userId, categoryId) => {
     return { categoryId: category.id };
 };
 
+const resolveSavingsAccount = async (userId, type, accountId) => {
+    if (!SAVINGS_TYPES.includes(type) || accountId === undefined) return { data: {} };
+    if (accountId === null) return { data: { counterpartyAccount: null } };
+
+    const account = await prisma.savingsAccount.findFirst({
+        where: { id: accountId, userId },
+        select: { iban: true },
+    });
+    if (!account) return { error: "Compte épargne introuvable" };
+
+    return { data: { counterpartyAccount: account.iban } };
+};
+
 const fetchSavingsTransactions = (userId, start, end, iban) =>
     prisma.transaction.findMany({
         where: {
@@ -86,7 +99,7 @@ export const getAllTransactions = async (req, res) => {
 
 export const createTransaction = async (req, res) => {
     const userId = req.user.userId;
-    const { amount, type, description, categoryId, date, groupId, projectId } = req.body;
+    const { amount, type, description, categoryId, date, groupId, projectId, savingsAccountId } = req.body;
 
     if (!VALID_TYPES.includes(type)) {
         return res.status(400).json({ error: "Type de transaction invalide" });
@@ -102,6 +115,9 @@ export const createTransaction = async (req, res) => {
         const category = await resolveCategoryId(userId, categoryId);
         if (category.error) return res.status(400).json({ error: category.error });
 
+        const savings = await resolveSavingsAccount(userId, type, savingsAccountId);
+        if (savings.error) return res.status(400).json({ error: savings.error });
+
         const newTransaction = await prisma.transaction.create({
             data: {
                 amount: parseFloat(amount),
@@ -112,6 +128,7 @@ export const createTransaction = async (req, res) => {
                 userId,
                 groupId: group.groupId,
                 projectId: project.projectId,
+                ...savings.data,
             },
         });
 
@@ -191,7 +208,7 @@ export const getTransactionTypes = (req, res) => {
 export const updateTransaction = async (req, res) => {
     const id = parseInt(req.params.id);
     const userId = req.user.userId;
-    const { amount, type, description, categoryId, date, groupId, projectId } = req.body;
+    const { amount, type, description, categoryId, date, groupId, projectId, savingsAccountId } = req.body;
 
     if (!VALID_TYPES.includes(type)) {
         return res.status(400).json({ error: "Type de transaction invalide" });
@@ -219,6 +236,9 @@ export const updateTransaction = async (req, res) => {
             nextCategoryId = category.categoryId;
         }
 
+        const savings = await resolveSavingsAccount(userId, type, savingsAccountId);
+        if (savings.error) return res.status(400).json({ error: savings.error });
+
         const updatedTransaction = await prisma.transaction.update({
             where: { id },
             data: {
@@ -229,6 +249,7 @@ export const updateTransaction = async (req, res) => {
                 date: date ? new Date(date) : undefined,
                 groupId: group.groupId,
                 projectId: project.projectId,
+                ...savings.data,
             },
         });
 
