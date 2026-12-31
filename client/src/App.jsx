@@ -1,8 +1,9 @@
 import { useContext } from 'react'
 import { Context } from '@/context/AuthContext';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Dashboard from '@/components/Dashboard/Dashboard'
-import Stats from '@/components/Stats/Stats'
+import Dashboard from '@/components/Dashboard/Dashboard';
+import TransactionDashBoard from '@/components/Transaction/TransactionDashBoard';
+import Stats from '@/components/Stats/Stats';
 import Auth from '@/components/Auth/Login';
 import GroupsList from './components/Group/GroupsList';
 import GroupDetail from './components/Group/GroupDetail';
@@ -31,8 +32,8 @@ function App() {
         element={user ? <Dashboard /> : <Navigate to="/Auth" />}
       />
       <Route 
-        path="/dashboard" 
-        element={user ? <Dashboard /> : <Navigate to="/Auth" />}
+        path="/transactions" 
+        element={user ? <TransactionDashBoard /> : <Navigate to="/Auth" />}
       />
       <Route 
         path="/stats" 

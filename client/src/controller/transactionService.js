@@ -85,5 +85,36 @@ export const transactionService = {
         }catch(error) {
             throw error.response?.data || { error: "Erreur recherche" };
         }
+    },
+
+    getSavingsAccountMonth: async (accountId, month, year) => {
+        try {
+            const response = await apiClient.get(`/transactions/savings/accounts/${accountId}/month`, {
+                params: { month, year }
+            });
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { error: "Impossible de charger l'épargne du mois" };
+        }
+    },
+
+    getSavingsAccountYear: async (accountId, year) => {
+        try {
+            const response = await apiClient.get(`/transactions/savings/accounts/${accountId}/year`, {
+                params: { year }
+            });
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { error: "Impossible de charger l'épargne de l'année" };
+        }
+    },
+
+    getSavingsAccountTotal: async (accountId) => {
+        try {
+            const response = await apiClient.get(`/transactions/savings/accounts/${accountId}/total`);
+            return response.data;
+        } catch (error) {
+            throw error.response?.data || { error: "Impossible de charger l'épargne totale" };
+        }
     }
 };

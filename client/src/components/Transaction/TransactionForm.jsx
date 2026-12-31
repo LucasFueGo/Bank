@@ -4,6 +4,7 @@ import { transactionService } from '@/controller/transactionService';
 import { groupService } from '@/controller/groupService';
 import { categoryService } from '@/controller/categoryService';
 import { projectService } from '@/controller/projectService';
+import { savingsService } from '@/controller/savingsService';
 import { SAVINGS_TYPES, TYPE_OPTIONS } from '@/utils/transactionStyles.js';
 
 const inputClass =
@@ -22,6 +23,8 @@ const TransactionForm = ({ onSuccess, initialData = null }) => {
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [accounts, setAccounts] = useState([]);
+    const [accountChoice, setAccountChoice] = useState(null);
 
     const isSavings = SAVINGS_TYPES.includes(type);
 
@@ -69,6 +72,12 @@ const TransactionForm = ({ onSuccess, initialData = null }) => {
         }
     }, [initialData]);
 
+    useEffect(() => {
+        savingsService.getAll().then(setAccounts).catch(console.error);
+    }, []);
+    const currentAccount = accounts.find((a) => a.iban === initialData?.counterpartyAccount);
+    const accountId = accountChoice ?? currentAccount?.id?.toString() ?? '';
+
     const handleTypeChange = (e) => {
         const newType = e.target.value;
         setType(newType);
@@ -90,6 +99,10 @@ const TransactionForm = ({ onSuccess, initialData = null }) => {
             groupId: groupId ? parseInt(groupId) : null,
             projectId: isSavings && projectId ? parseInt(projectId) : null,
         };
+
+        if (isSavings && accountChoice !== null) {
+            payload.savingsAccountId = accountChoice ? parseInt(accountChoice) : null;
+        }
 
         try {
             if (initialData) {
@@ -153,6 +166,23 @@ const TransactionForm = ({ onSuccess, initialData = null }) => {
                         ))}
                     </select>
                 </div>
+
+                {/* CHAMP COMPTE EPARGNE (épargne uniquement) */}
+                {isSavings && (
+                    <div className="space-y-1">
+                        <label className="text-sm font-medium text-gray-700 ml-1">Compte épargne</label>
+                        <select
+                            value={accountId}
+                            onChange={(e) => setAccountChoice(e.target.value)}
+                            className={`${inputClass} bg-white`}
+                        >
+                            <option value="">Aucun compte</option>
+                            {accounts.map((a) => (
+                                <option key={a.id} value={a.id}>{a.label || a.iban}</option>
+                            ))}
+                        </select>
+                    </div>
+                )}
 
                 {/* CHAMP PROJET (épargne uniquement) */}
                 {isSavings && (

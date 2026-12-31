@@ -120,7 +120,7 @@ const GlobaleStats = ({ title = "Vue d'ensemble", refreshTrigger = 0, showSwitch
 
                 <Stat label="Revenus" value={formatSignedEUR(globalStats.income)} className="text-emerald-600" />
                 <Stat label="Dépenses" value={formatSignedEUR(-globalStats.expense)} className="text-red-500" />
-                <Stat label="Épargne" value={formatEUR(globalStats.saving)} className="text-orange-500" />
+                <Stat label="Épargne" value={formatEUR(globalStats.saving)} className="text-blue-500" />
             </div>  
         </div>
     )
