@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceArea } from 'recharts';
 import Layout from '@/components/Layout/Layout';
 import Loader from '@/components/ui/Loader';
 import { DateContext } from '@/context/DateContext';
@@ -34,6 +34,16 @@ const Meter = ({ label, value, percent, color }) => (
     </li>
 );
 
+// Couleur de fond selon ce qui reste après épargne et dépenses
+const monthBackground = ({ income, expense, saving }) => {
+    if (!income && !expense && !saving) return null;
+
+    const left = Math.round((income - saving - expense) * 100); // en centimes
+    if (left > 0) return '#10b981';
+    if (left === 0) return '#f97316';
+    return '#ef4444';
+};
+
 function Dashboard() {
     const { data, error } = useDashboardData();
     const { setMonth, setYear, setViewMode } = useContext(DateContext);
@@ -58,7 +68,7 @@ function Dashboard() {
     const summary = [
         ['Revenus du mois', formatEUR(current.income), 'text-emerald-600'],
         ['Dépenses du mois', formatEUR(current.expense), 'text-red-500'],
-        ['Épargne du mois', formatSignedEUR(current.saving), 'text-orange-500'],
+        ['Épargne du mois', formatSignedEUR(current.saving), 'text-blue-500'],
         ['Total mis de côté', formatEUR(totalSaved), 'text-gray-900'],
     ];
 
@@ -85,12 +95,21 @@ function Dashboard() {
                                 <YAxis tickLine={false} axisLine={false} fontSize={12} width={45} />
                                 <Tooltip formatter={(v) => formatEUR(v)} />
                                 <Legend />
+                                {months.map((m) => {
+                                    const color = monthBackground(m);
+                                    return color && (
+                                        <ReferenceArea key={m.key} x1={m.label} x2={m.label} fill={color} fillOpacity={0.1} />
+                                    );
+                                })}
                                 <Bar dataKey="income" name="Revenus" fill="#10b981" onClick={openMonth} cursor="pointer" />
                                 <Bar dataKey="expense" name="Dépenses" fill="#ef4444" onClick={openMonth} cursor="pointer" />
-                                <Bar dataKey="saving" name="Épargne" fill="#f97316" onClick={openMonth} cursor="pointer" />
+                                <Bar dataKey="saving" name="Épargne" fill="#3b82f6" onClick={openMonth} cursor="pointer" />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
+                    <p className="mt-2 text-xs text-gray-500">
+                        Fond vert : il reste de l'argent. Orange : il ne reste rien. Rouge : tu as dépassé tes revenus.
+                    </p>
                 </Card>
 
                 <Card title="Épargne par compte">
@@ -98,7 +117,7 @@ function Dashboard() {
                     <ul className="space-y-4">
                         {accounts.map((a) => (
                             <Meter key={a.id} label={a.label || a.iban} value={formatEUR(a.net)}
-                                percent={(a.net / maxAccount) * 100} color="bg-orange-500" />
+                                percent={(a.net / maxAccount) * 100} color="bg-blue-500" />
                         ))}
                     </ul>
                     {Math.abs(unassigned) >= 0.01 && (
