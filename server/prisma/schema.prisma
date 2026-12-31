@@ -28,6 +28,7 @@ model Transaction {
   type                    TransactionType
   description             String
   date                    DateTime        @default(now())
+  createdAt               DateTime        @default(now())
   externalId              String?
   userId                  Int
   user                    User            @relation(fields: [userId], references: [id])
