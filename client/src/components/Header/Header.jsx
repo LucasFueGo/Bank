@@ -10,7 +10,8 @@ function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const menuItems = [
-        { label: "Dashboard", icon: Users, href: "/" }, 
+        { label: "DashBoard", icon: Users, href: "/" }, 
+        { label: "Transactions", icon: Users, href: "/transactions" }, 
         { label: "Statistiques", icon: PieChart, href: "/stats" },
         { label: "Projects", icon: Folder, href: "/projects" },
         { label: "Groupes", icon: Folder, href: "/groups" },

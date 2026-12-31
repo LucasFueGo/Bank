@@ -43,12 +43,13 @@ const resolveCategoryId = async (userId, categoryId) => {
     return { categoryId: category.id };
 };
 
-const fetchSavingsTransactions = (userId, start, end) =>
+const fetchSavingsTransactions = (userId, start, end, iban) =>
     prisma.transaction.findMany({
         where: {
             userId,
             type: { in: SAVINGS_TYPES },
             date: { gte: start, lt: end },
+            ...(iban && { counterpartyAccount: iban }),
         },
         select: { amount: true, type: true, date: true },
     });
@@ -329,5 +330,100 @@ export const getYearSavings = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Erreur lors du calcul de l'épargne de l'année" });
+    }
+};
+
+const findUserSavingsAccount = (userId, accountId) => {
+    const id = Number(accountId);
+    if (!Number.isInteger(id) || id <= 0) return null;
+
+    return prisma.savingsAccount.findFirst({
+        where: { id, userId },
+        select: { id: true, iban: true, label: true },
+    });
+};
+
+export const getTransactionForOneSavingAccountMonth = async (req, res) => {
+    const userId = req.user.userId;
+    const month = parseInt(req.query.month) || new Date().getUTCMonth() + 1;
+    const year = parseInt(req.query.year) || new Date().getUTCFullYear();
+
+    if (month < 1 || month > 12) {
+        return res.status(400).json({ error: "Mois invalide (1-12)" });
+    }
+
+    const start = new Date(Date.UTC(year, month - 1, 1));
+    const end = new Date(Date.UTC(year, month, 1));
+
+    try {
+        const account = await findUserSavingsAccount(userId, req.params.accountId);
+        if (!account) {
+            return res.status(404).json({ error: "Compte épargne introuvable" });
+        }
+
+        const transactions = await fetchSavingsTransactions(userId, start, end, account.iban);
+
+        res.status(200).json({
+            account,
+            year,
+            month,
+            transactions,
+            ...summarizeSavings(transactions),
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors du calcul de l'épargne du mois pour ce compte" });
+    }
+};
+
+export const getTransactionForOneSavingAccountYear = async (req, res) => {
+    const userId = req.user.userId;
+    const year = parseInt(req.query.year) || new Date().getUTCFullYear();
+
+    const start = new Date(Date.UTC(year, 0, 1));
+    const end = new Date(Date.UTC(year + 1, 0, 1));
+
+    try {
+        const account = await findUserSavingsAccount(userId, req.params.accountId);
+        if (!account) {
+            return res.status(404).json({ error: "Compte épargne introuvable" });
+        }
+
+        const transactions = await fetchSavingsTransactions(userId, start, end, account.iban);
+
+        const byMonth = Array.from({ length: 12 }, () => []);
+        for (const t of transactions) {
+            byMonth[t.date.getUTCMonth()].push(t);
+        }
+
+        const months = byMonth.map((list, i) => ({
+            month: i + 1,
+            ...summarizeSavings(list),
+        }));
+
+        const total = round2(months.reduce((sum, m) => sum + m.net, 0));
+
+        res.status(200).json({ account, year, months, total });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors du calcul de l'épargne de l'année pour ce compte" });
+    }
+};
+
+export const getTotalForOneSavingAccount = async (req, res) => {
+    const userId = req.user.userId;
+
+    try {
+        const account = await findUserSavingsAccount(userId, req.params.accountId);
+        if (!account) {
+            return res.status(404).json({ error: "Compte épargne introuvable" });
+        }
+
+        const transactions = await fetchSavingsTransactions(userId, undefined, undefined, account.iban);
+
+        res.status(200).json({ account, ...summarizeSavings(transactions) });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Erreur lors du calcul de l'épargne totale de ce compte" });
     }
 };
